@@ -1,6 +1,6 @@
 # Architecture
 
-CostPilot is one Next.js (App Router, TypeScript) application: the pages, the two API routes and the cost engine live in the same repository and deploy as one unit on Vercel, with a Neon Postgres database. There are no queues, microservices or background workers: this is a six-day project, and every moving part has to be explainable.
+CostPilot is one Next.js App Router application written in TypeScript. Pages, API routes, and the cost engine are in the same repository and are intended to deploy together on Vercel, with Neon PostgreSQL for reports and server-side counters. The repository contains a Vercel target and CI workflow, but no live deployment URL. There are no queues, microservices, or background workers in this version.
 
 ## System diagram
 
@@ -103,20 +103,32 @@ Everything in this table is a product assumption, shown in the app with an "Esti
 - IPs are stored only as salted hashes. Descriptions typed into AI intake are not stored or logged.
 - A hidden honeypot field catches simple bots.
 
+## Failure handling and operational limits
+
+- Manual workload entry remains available when Gemini is unconfigured, rate-limited, over budget, times out, or returns invalid JSON. Intake errors include a reason and point the visitor back to the form.
+- The server counts Gemini input tokens before generation and reserves a worst-case amount against the daily cap. If returned usage is known, the reservation is settled to the reported token cost. If usage is missing, the reservation stays counted; this is intentionally conservative.
+- Report saving fails closed when PostgreSQL or the production IP salt is missing. The browser's calculated result remains available, but there is no saved link.
+- A report row and lead row are separate writes, not a transaction. A database failure between them can leave an orphaned public report or a lead without an email status update. The current interface does not include a repair queue or admin dashboard.
+- Resend failures do not delete the saved report. The response tells the visitor whether email was sent and exposes the report URL on screen. A call-request notification to `OWNER_EMAIL` is best effort and does not change the visitor response.
+- Report emails use `NEXT_PUBLIC_SITE_URL` rather than an untrusted request Host header. A missing canonical URL prevents an email from being sent with a potentially attacker-controlled link.
+- Public report IDs are hard to guess, but reports are not access-controlled: anyone with a link can view the sanitized report. Users are warned not to include confidential workload details.
+
 ## What I would change to handle 10,000 reports a day
 
-10,000 a day is only about 0.12 reports a second on average, so most of today's design already works; the changes are about bursts and cost.
+10,000 saved reports a day averages about 0.12 saves a second, but that average hides bursts. Each save also validates inputs, recalculates the estimate, writes report and lead rows, touches rate-limit counters, and may call Resend. Public report views add database reads. The average alone is not enough to claim the current deployment can handle that volume; it needs a load test against the selected Vercel and Neon plans.
 
-1. **Rate limits and the spend counter in Redis** (for example Upstash) instead of Postgres, to keep hot counters off the database.
-2. **Database connection pooling** (Neon's pooled endpoint) and an index review as the tables grow; archive old `rate_limits` rows.
-3. **Cache public reports and social images** on the CDN: reports never change after saving, so they can be cached for a long time.
-4. **Move email to a queue** (so a slow provider never delays saving) with retries and delivery webhooks, and verify a sending domain.
-5. **Paid LLM tier with a per-day budget alert**, plus a small cache of identical intake descriptions to avoid repeat calls.
-6. **A scheduled job** to refresh the price catalogue and flag when a provider page changes, since stale prices are the biggest correctness risk.
-7. **Real analytics and an admin view** of leads, with alerts for abuse.
+1. **Benchmark the actual deployment first.** Measure burst traffic, public report views, database connection use, and Resend latency before changing the design.
+2. **Move hot rate counters to a managed Redis service** if Postgres counter writes become a bottleneck; keep the daily LLM spend reservation atomic.
+3. **Use Neon's pooled endpoint and review indexes** as tables grow. Retain or expire old rate-limit windows deliberately.
+4. **Cache immutable public reports and social images at the CDN** after checking cache headers and privacy expectations.
+5. **Queue email delivery** with retries and delivery webhooks so a slow provider does not delay saving a report.
+6. **Add a price refresh process and budget alerts.** Stale catalogue data and silent usage growth are material correctness and cost risks.
+7. **Add privacy-conscious analytics and an admin view** with counts and savings bands, not raw intake text.
+
+The Gemini intake cap is separate from saved-report volume: each attempted AI extraction consumes a reservation, with a $4 default daily cap and a $5 hard ceiling. At the code's documented paid-price estimate of up to about $0.0046 per maximum-sized request, the cap allows roughly 860 worst-case calls per day; some requests will be cheaper, while calls without usage metadata retain the full reservation.
 
 ## Known limitations
 
-- The AI intake path has been tested only with the HTTP layer stubbed; it needs a real key to be proven against the live API.
+- The AI intake path is documented as tested with the HTTP layer stubbed; it needs a real key to be proven against the live API.
 - Quality tiers are estimates (see `MODEL_TIERS.md`). Cache lifetimes and minimum cache sizes for several providers are assumptions, listed in the app as estimates.
 - Some prices come from provider pages seen as excerpts and must be re-checked in a browser (see `PRICING_SOURCES.md`).

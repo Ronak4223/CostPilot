@@ -1,47 +1,29 @@
-# Go-to-market
+# Go-to-market plan
 
-> **Draft written with AI help. Edit it until it is genuinely yours.** The communities named below are real places, but check each one's posting rules before using them. Everything under "targets" is a plan, not a result.
+This is a launch plan for an early-stage assignment project, not a report of marketing activity already completed. CostPilot has no analytics instrumentation or verified customer interviews in the repository, so the numbers below are targets and assumptions.
 
-## Exact target user
+## Target market and ideal customer
 
-A **founding engineer or first backend/AI hire** at a **seed to Series A startup** (roughly 5 to 40 engineers) that already has an LLM feature in production and a monthly API bill of about $2,000 to $50,000. A second, smaller group is the **head of engineering at a Series B SaaS company** adding AI features. Both pick a model once at launch and never revisit it.
+The first audience is a founding engineer, backend lead, or first AI hire at a seed to Series A software company with an LLM feature already in production. A useful starting profile is a team of roughly 5–40 engineers spending a few thousand dollars a month on APIs, with more than one workload and no regular review of model choice. A second audience is an engineering manager at a larger SaaS company who needs a simple way to compare a chatbot, retrieval workflow, and offline classification job.
 
-## The moment they need this
+The trigger is usually an invoice that rose after a launch, traffic growth, or provider pricing change. The person wants to know whether the increase comes from request volume, tokens, or model choice, and whether a lower-cost setup is plausible without sending production prompts to a sales team. CostPilot's form is designed for manual volume estimates; its optional natural-language intake can help users who do not know token counts, but it is not an integration with provider billing data.
 
-Someone outside engineering asks why the invoice went up. Typical triggers: the first bill over a round number (say $5,000), a launch that doubled traffic, or a provider price change. A real example is on Google's own Gemini 3.6 Flash page: the price doubles on 1 January 2027, so teams using it have a deadline to check their exposure.
+## Positioning
 
-What they type into a search box: "reduce OpenAI API cost", "LLM API cost calculator", "prompt caching savings", "OpenAI batch API discount", "cheaper alternative to GPT" and "Claude vs Gemini price per token".
+CostPilot is a free first-pass LLM spend estimator that shows its arithmetic. It compares six providers and 21 catalogue entries, then applies model changes, caching, batch, and routing in a fixed order. Prices come from provider pages; cache, routing, and quality assumptions are labelled. The product does not promise equivalent output quality, and it does not claim to replace a provider invoice or a production benchmark. This makes it more useful for a technical conversation than a generic “save up to X%” calculator.
 
-## Where they spend time
+For Meterline, the assignment partner, the report can create a reason to discuss committed capacity or routing when a team estimates substantial monthly savings. The 20% committed-capacity discount in the app is explicitly an assignment assumption, not a real Meterline quote.
 
-- **Hacker News** (Show HN, and the comments on API pricing posts).
-- **Reddit:** r/LLMDevs, r/OpenAI, r/ClaudeAI, r/LocalLLaMA.
-- **Newsletters and communities:** Latent Space (newsletter and Discord), the LangChain Discord, the OpenAI Developer Community forum, Indie Hackers.
-- **X:** lists of AI engineers and indie founders who post about their API bills.
+## Initial acquisition plan
 
-## First 100 users in 30 days, no paid budget
+Start with three customer conversations with engineers or founders who pay for LLM APIs. The interviews are still pending; the existing interview guide provides consent wording and questions. After the conversations are completed, invite participants to enter their own estimates and forward the tool to one peer if it is useful.
 
-Target: **100 completed reports** (a report is a completed calculation).
+For a small, no-paid-budget launch, use one clear worked example in a Show HN post, answer relevant questions in developer communities, and publish a short comparison of workloads across providers using the catalogue. Candidate communities include Hacker News, r/LLMDevs, Indie Hackers, the LangChain community, and provider developer forums. Follow each community's current posting rules and answer the question before sharing a link. Do not present an illustrative engine example as customer evidence.
 
-1. **Days 1-7, the people I talked to (about 10 reports).** Each of the three customer conversations ends with a request to run their own numbers and forward the tool to one peer.
-2. **Days 3-10, a Show HN post (target 40).** The post leads with a worked example generated by the engine: a nightly tagging job on a frontier model drops from $1,680 to about $10 a month once a cheaper model and then batch pricing are applied in order (caching does not apply to that short prompt). The honest limits go in the first comment.
-3. **Days 7-30, answer real questions (target 25).** Search the forums above for "my API bill is too high" threads and reply with a specific, numbers-based answer, linking the tool only where it genuinely helps.
-4. **Days 10-30, one data post (target 15).** "What a support bot costs on six providers", built from the verified price list, plus a post about the 1 January Gemini price change.
-5. **Days 14-30, direct outreach (target 10).** Short personal messages to 40 founders who have publicly posted about their LLM spend.
+The initial 30-day target can be 100 completed calculations, with a weekly review of starts, completions, saved reports, and reports above the $1,000-per-month savings threshold. These are targets, not existing metrics: the current application does not track visits or form events. Before treating the funnel as measured, add privacy-conscious analytics that stores event counts and savings bands rather than raw workload descriptions.
 
-## One channel only Meterline could use
+## Distribution and opportunities
 
-Meterline's routing gateway sees **real traffic**, so it can pre-fill a CostPilot report from a customer's actual request counts and token sizes. It can put that report link in every sales quote and in the monthly usage dashboard. Nobody else has this data, and it turns the tool from a guess into a measured number.
+The strongest potential channel is Meterline's own gateway or usage dashboard. If customers consent and Meterline can supply verified traffic summaries, it could pre-fill a CostPilot report from request counts and token sizes. That would reduce user effort and make the estimate better grounded than manually entered numbers. This integration is a product opportunity, not something implemented in the current repository.
 
-## What good week-one numbers look like (targets)
-
-| Stage | Target |
-|---|---|
-| Visitors | 500 |
-| Started the form | 150 (30%) |
-| Reached results | 60 |
-| Saved a report (email given) | 15 |
-| Estimated savings over $1,000 a month | 3 to 5 |
-| Asked for a Meterline call | 1 to 2 |
-
-If fewer than 30% of visitors start the form, the landing page is the problem. If many reach results but few save, the results page is not persuasive enough. If many save but almost none are above $1,000, we are attracting the wrong audience.
+The main challenges are trust and qualification. Public prices change, quality tiers are estimates, and a cheap model may fail on a team's prompts. Many small workloads will have little to save, so broad traffic may create few sales conversations. The best launch should explain those limits up front, test whether engineers understand the estimates, and focus outreach on teams with recurring, high-volume usage rather than optimizing for raw page views.

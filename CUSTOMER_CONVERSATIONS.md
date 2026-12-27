@@ -1,33 +1,49 @@
 # Customer conversations
 
-> **STATUS: NOT YET COMPLETED.** The assignment requires three real conversations of 10-15 minutes each with people who pay for LLM APIs. Inventing interviews is an instant rejection, so this file contains **only empty templates**. Nothing below is real evidence.
->
-> To do: run the three conversations (script, outreach message, consent wording and a note-taking template are in `docs/INTERVIEW_GUIDE.md`), then replace each template below with your real notes, 150-300 words each, and delete this status box. If you want, bring the notes back to Claude and ask it to help tighten the wording, but the content must be yours.
+## Status
 
-## Conversation 1
+Three customer conversations are required for the assignment, but no interview notes, recordings, dates, or consent records were present in the repository or supplied with this task. These are blank templates only. They are not customer evidence. Complete one after each real 10–15 minute conversation with a person who pays for LLM APIs. Do not fill the quote fields from memory unless the wording is accurate and the person gave permission to quote.
 
-- **Name or initials:** _(fill in)_
-- **Role:** _(fill in)_
-- **Company stage:** _(fill in)_
-- **Approximate monthly LLM spend:** _(fill in)_
-- **Date and length of the call:** _(fill in)_
-- **Permission to quote them:** _(yes/no, and how they want to be credited)_
+The project includes an [interview guide](docs/INTERVIEW_GUIDE.md) with an outreach message, consent wording, and suggested questions. The questions below are a compact record of what to ask; record only what was actually asked and answered.
 
-**What they told me** _(write 150-300 words in your own voice: what they build, how they pick models, what they have tried to cut costs)_
+## Conversation 1 — pending
 
-**Direct quotes** _(at least three, exactly as said)_
-1. "…"
-2. "…"
-3. "…"
+- **Customer profile:** Name or initials, role, company stage, and whether they own or influence LLM spend.
+- **Date and duration:** Not yet recorded.
+- **Approximate monthly LLM spend:** Not yet recorded.
+- **Quote permission:** Not yet requested or recorded.
+- **Questions asked:** List the exact questions asked, including any follow-up questions.
+- **Problems identified:** Record the customer's own description of cost surprises, model changes, or workflow obstacles.
+- **Feedback:** Note their reaction to CostPilot only if the product was shown.
+- **Insights:** Separate direct facts from your interpretation.
+- **Product changes suggested:** Write the specific change suggested, whether it was made, and the relevant file or commit if applicable.
+- **Direct quotes:** Add up to three exact quotes only with consent.
+- **Follow-up:** Record any agreed follow-up and its status.
 
-**Most surprising thing they said:** _(fill in)_
+## Conversation 2 — pending
 
-**What it changed in the product:** _(a specific change you actually made, with the commit or file if possible)_
+- **Customer profile:** Name or initials, role, company stage, and whether they own or influence LLM spend.
+- **Date and duration:** Not yet recorded.
+- **Approximate monthly LLM spend:** Not yet recorded.
+- **Quote permission:** Not yet requested or recorded.
+- **Questions asked:** List the exact questions asked, including any follow-up questions.
+- **Problems identified:** Record the customer's own description of cost surprises, model changes, or workflow obstacles.
+- **Feedback:** Note their reaction to CostPilot only if the product was shown.
+- **Insights:** Separate direct facts from your interpretation.
+- **Product changes suggested:** Write the specific change suggested, whether it was made, and the relevant file or commit if applicable.
+- **Direct quotes:** Add up to three exact quotes only with consent.
+- **Follow-up:** Record any agreed follow-up and its status.
 
-## Conversation 2
+## Conversation 3 — pending
 
-_(Same fields as Conversation 1.)_
-
-## Conversation 3
-
-_(Same fields as Conversation 1.)_
+- **Customer profile:** Name or initials, role, company stage, and whether they own or influence LLM spend.
+- **Date and duration:** Not yet recorded.
+- **Approximate monthly LLM spend:** Not yet recorded.
+- **Quote permission:** Not yet requested or recorded.
+- **Questions asked:** List the exact questions asked, including any follow-up questions.
+- **Problems identified:** Record the customer's own description of cost surprises, model changes, or workflow obstacles.
+- **Feedback:** Note their reaction to CostPilot only if the product was shown.
+- **Insights:** Separate direct facts from your interpretation.
+- **Product changes suggested:** Write the specific change suggested, whether it was made, and the relevant file or commit if applicable.
+- **Direct quotes:** Add up to three exact quotes only with consent.
+- **Follow-up:** Record any agreed follow-up and its status.

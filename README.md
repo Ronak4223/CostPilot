@@ -1,38 +1,87 @@
 # CostPilot
 
-CostPilot is a free web app that shows a team what it spends on LLM APIs and where it could realistically spend less. It is built for engineers and founders who picked one model at launch and never revisited it, and it doubles as a lead-generation tool for Meterline (a fictional company created for an internship assignment) by offering a call to teams with large potential savings.
+CostPilot is a browser-based estimator for teams that use large language model APIs. It uses a team's workload volumes and published token prices to estimate current spend, then shows which savings might come from changing models, prompt caching, batch processing, or routing some requests to a smaller model. It was built for a web development internship assignment using Meterline as the fictional partner.
 
-**Live app:** TODO: add your deployed URL here once deployed (for example `https://costpilot-yourname.vercel.app`).
-**Demo video:** TODO: add your video link here.
+The intended users are startup founders, engineering leads, and developers who want a first-pass view of LLM spend without connecting provider accounts. The estimate is only as good as the inputs and assumptions: it is not a bill audit or a promise that another model will work equally well.
+
+**Repository:** [github.com/Ronak4223/CostPilot](https://github.com/Ronak4223/CostPilot)  
+**Live app:** No deployed URL is recorded in this repository. Add the real URL before submission if the deployment is available.  
+**Demo video:** A local recording was supplied, but no shareable URL was supplied. Upload it to Google Drive or YouTube and replace this line with its real link.
 
 ## Screenshots
 
-TODO: add at least three real screenshots of the deployed app before submitting. Suggested: (1) the landing page, (2) the results page, (3) a shared public report. Save them in `docs/screenshots/` and link them here, for example `![Results page](docs/screenshots/results.png)`. Do not use mock-ups.
+These supplied screenshots show the workload intake and results flow.
 
-## What it does
+![Plain-English workload intake](public/screenshots/workload-intake.png)
 
-1. Describe your LLM workloads in plain English (an AI turns it into editable fields) or fill in a form: provider, model, requests per month, tokens, task type, quality requirement, repeated-prefix share and share that can wait 24 hours.
-2. A deterministic calculator prices your bill from verified provider prices and tests four savings levers in a fixed order: cheaper model, prompt caching, batch pricing and routing. Meterline's assumed 20% committed-capacity discount is shown separately.
-3. See your result: current and optimised spend, monthly and annual savings, a per-lever chart, per-workload advice with the top three model options, and a "show the math" panel. Every assumption is labelled as an estimate and can be edited.
-4. Save the report with an email to get a public, shareable link with a social preview image. The shared page never shows your email or company.
+![Editable workload fields](public/screenshots/workload-fields.png)
 
-The AI is used **only** to turn text into form fields. All prices, savings and recommendations come from tested code.
+![Savings summary](public/screenshots/results-summary.png)
 
-## Quick start (Windows 11, PowerShell in VS Code)
+![Model recommendations](public/screenshots/model-recommendations.png)
 
-You need **Node.js 22.22.2 or newer on the 22 line, or 24.15+** (check with `node -v`; the repo's `.nvmrc` says 22) and Git. Older versions such as Node 20 can run the app but cannot run the test tools (Vitest 5 and jsdom require Node 22.12+/22.22.2+).
+## What the application does
+
+1. A visitor adds one or more workloads by hand, or describes them in plain English. Gemini can suggest editable fields; the visitor reviews those suggestions before calculating.
+2. CostPilot prices the current setup from its local model catalogue. Users can enter request volume, average input and output tokens, task type, quality needs, repeated-prefix share, and requests that can wait for batch processing.
+3. The deterministic engine evaluates model changes or routing, prompt caching, and batch pricing in order. Each step is priced against the previous step so savings are not added twice. The assumed 20% Meterline committed-capacity discount is displayed separately.
+4. Results include monthly and annual estimates, a per-lever breakdown, workload-level recommendations, alternative models, assumptions, and the arithmetic behind each line.
+5. A visitor can save a report with an email address. The public report link uses a random ID. The report table contains inputs with workload names replaced by generic labels; contact details are kept in a separate leads table.
+
+AI is only used to extract workload details. It does not calculate costs or select savings recommendations. Calculation runs in the browser, and the server recalculates from validated inputs when a report is saved.
+
+## Technology and architecture
+
+| Area | Implementation |
+|---|---|
+| Web application | Next.js 16 App Router, React 19, and TypeScript |
+| Styling | Tailwind CSS 4 and small project-owned components |
+| Validation | Zod schemas shared by client and server |
+| Database | Neon PostgreSQL through `@neondatabase/serverless` and parameterized SQL; this repository does not use Drizzle ORM |
+| Natural-language intake | Gemini Developer API called with server-side `fetch` |
+| Email | Resend HTTP API called with server-side `fetch` |
+| Tests and CI | Vitest, ESLint, TypeScript, and GitHub Actions |
+| Deployment target | Vercel; a live deployment URL is not present in the repository |
+
+The main paths are `src/app/` for pages and route handlers, `src/components/` for the interface, `src/lib/engine/` for cost calculations, `src/lib/data/` for model prices and tiers, and `src/lib/server/` for database, limits, reports, and email. See [ARCHITECTURE.md](ARCHITECTURE.md) for the flow and trade-offs.
+
+### Main user journey
+
+The landing page links to `/check`. The form stores drafts in that browser's `localStorage`. Its optional plain-English panel posts to `/api/intake`; the server validates the request, applies per-IP limits, reserves budget in PostgreSQL, and then calls Gemini. The returned JSON is checked with Zod and normalized before the browser can use it.
+
+After review and calculation, `/results` displays the estimate. Saving sends the validated workload inputs and contact fields to `/api/reports`. The server recalculates the estimate, stores the report and lead separately, then attempts to email a link. `/report/[id]` reads the public report data only; it does not read lead details.
+
+## Run locally
+
+Use Node.js **22.22.2 or later on the 22 line, 24.15 or later on the 24 line, or 26 or later**. Node 25 is outside the `package.json` engine range. `.nvmrc` selects Node 22. Git and npm are also needed.
 
 ```powershell
-git clone <your-repo-url> costpilot
+git clone https://github.com/Ronak4223/CostPilot.git costpilot
 cd costpilot
-npm install
-copy .env.example .env.local
+npm ci
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. With **no** keys in `.env.local` the calculator works fully; saving reports, plain-English intake and email show an honest "not configured" message instead of failing.
+Open `http://localhost:3000`. With no environment values, manual calculations still work. AI intake and saving reports are disabled when their required services are not configured.
 
-### Run the checks
+### Environment variables and external accounts
+
+| Variable | Needed for | Setup |
+|---|---|---|
+| `DATABASE_URL` | Saving reports, leads, rate limits, and the Gemini spend cap | Neon PostgreSQL connection string |
+| `GEMINI_API_KEY` | Plain-English workload intake | Google AI Studio API key |
+| `RESEND_API_KEY` | Emailing report links and optional owner alerts | Resend API key |
+| `EMAIL_FROM` | Sender address for Resend | A sender address allowed by the Resend account; a verified domain is needed for normal delivery |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL and trusted email links | The deployed HTTPS origin |
+| `IP_HASH_SALT` | Production IP hashing for intake and report limits | A long, unique random value; without it these production actions turn off |
+| `OWNER_EMAIL` | Email notification when a visitor requests a call | Optional recipient address |
+| `LLM_DAILY_CAP_USD` | Lowering the Gemini daily spend limit | Optional; defaults to $4 and cannot exceed $5 |
+| `GEMINI_MODEL` | Choosing the intake model | Optional; defaults to `gemini-3.5-flash-lite` |
+
+All values in `.env.example` are blank placeholders. Put real values in `.env.local`, which must stay uncommitted. Database tables are created on first use; `db/schema.sql` documents them if you want to inspect the schema. The main tables are `reports`, `leads`, `rate_limits`, `email_send_limits`, and `llm_spend`.
+
+### Available project commands
 
 ```powershell
 npm run lint
@@ -41,74 +90,36 @@ npm test
 npm run build
 ```
 
-### Turn on the optional services (all have free tiers)
+The repository includes a GitHub Actions workflow that runs these commands after `npm ci` on pushes to `main` and on pull requests. The documentation-only task that prepared this assignment pack did not rerun these checks.
 
-| Feature | Variable(s) | How to get it |
-|---|---|---|
-| Saving reports, AI spending cap | `DATABASE_URL` | Create a free project at https://neon.tech, copy the connection string. Tables are created automatically on first use. |
-| Plain-English intake | `GEMINI_API_KEY` | Create a free key at https://aistudio.google.com. Intake also needs `DATABASE_URL`, because the spending cap lives in the database. |
-| Emailing report links | `RESEND_API_KEY`, `EMAIL_FROM` | Create an account at https://resend.com. **Until you verify a domain there, Resend delivers only to your own account email**, and CostPilot will say the email could not be delivered. |
-| Links and share images | `NEXT_PUBLIC_SITE_URL` | Your deployed URL, for example `https://costpilot-yourname.vercel.app` |
-| **IP hashing (required in production)** | `IP_HASH_SALT` | Any long random string you make up, for example 32+ random characters. Without it, AI intake and saving reports switch themselves off in production. |
-| Call-request alerts | `OWNER_EMAIL` | Optional. Your email, so every "request a call" lead is also emailed to you. With Resend's test sender it must be your own Resend account email. |
-| Tuning | `LLM_DAILY_CAP_USD`, `GEMINI_MODEL` | Optional; see `.env.example`. The daily cap defaults to $4 and can never exceed $5. |
+## Deployment
 
-Put the values in `.env.local` (never commit it) and restart `npm run dev`.
+Vercel is the configured target described by the project. A deployment needs a Vercel project plus the production environment variables above. The repository snapshot and supplied screenshots do not establish that a production deployment is live, so its URL and real-service behavior still need to be confirmed before submission. The live Gemini, Neon, and Resend paths are not demonstrated by the automated tests; their HTTP/database boundaries are exercised with local test doubles.
 
-### Deploy to Vercel
+## Key decisions and trade-offs
 
-1. Push the repository to GitHub (public).
-2. At https://vercel.com choose **Add New, Project**, import the repository, and keep the defaults (Next.js is detected).
-3. Under **Environment Variables** add the variables from the table above (**including `IP_HASH_SALT`**), then **Deploy**.
-4. Set `NEXT_PUBLIC_SITE_URL` to the URL Vercel gives you and redeploy.
-5. Open the deployed site, run a calculation, save a report, and open the shared link in a private window to confirm it works without login.
+- The engine uses verified provider prices and omits unverified cache or batch discounts instead of guessing.
+- Savings are evaluated in sequence and rounded at each step so the displayed lever values reconcile with the total.
+- Model quality tiers are estimates from public evidence and product judgment, not guarantees about a team's prompts.
+- Caching, batch, routing shares, and the 20% Meterline discount are assumptions. Users can edit the supported workload assumptions and see their effect.
+- Rate limits and the Gemini budget ledger use PostgreSQL tables to avoid another service at this assignment's scale. A higher-traffic version would need load testing and likely a dedicated counter store or cache.
+- The public report and private lead use separate tables. The shared report can still be read by anyone who has its link, so users should not put confidential workload details into it.
 
-### Seeing your leads
+## Current limitations and submission status
 
-Saved reports and leads live in your Neon database; there is no admin page. To read them, open your project in Neon, choose **SQL Editor**, and run:
+- The repo has one visible commit, `Initial CostPilot submission` (27 December 2026). It does not contain a verifiable seven-day work timeline or a deployment URL.
+- Provider pricing entries marked `official-excerpt` and several model-tier placements need a fresh browser check before relying on them. The catalogue's check dates are recorded in [PRICING_SOURCES.md](PRICING_SOURCES.md).
+- The real Gemini, Neon, and Resend accounts have not been verified by the repository's automated tests. Email delivery to arbitrary recipients also depends on sender-domain verification.
+- Lighthouse scores, production analytics, and real customer conversations are not recorded. `CUSTOMER_CONVERSATIONS.md` is a pending template, not interview evidence.
+- The form is saved only in the current browser. Price-change interest is stored, but automatic price alerts are not implemented.
+- Per-IP limits rely on trusted deployment headers; the project expects Vercel's client-IP header. Other hosts need an explicit trust review.
 
-```sql
-select created_at, email, company, role, spend_band, intent, email_status, report_id
-from leads
-order by created_at desc;
-```
+## Documentation guide
 
-`intent` is `save`, `call` (asked for a Meterline call) or `price_alerts`. To see only call requests add `where wants_call`. A visitor's public report is at `/report/<report_id>`. If you set `OWNER_EMAIL`, call requests are also emailed to you as they arrive.
-
-## Decisions (trade-offs and why)
-
-1. **Savings are measured against the previous step, and a model change must be no dearer like-for-like.** This costs some opportunities (a model that is only cheaper after caching is skipped) but makes it provable that savings never exceed the bill and that nothing is double-counted.
-2. **Unverified prices are left out, not guessed.** If a cache or batch rule could not be confirmed on an official page (for example Gemini batch prices, or Luna caching), the engine claims no saving from it. The recommendations are more modest, but every figure can be defended.
-3. **Plain-English intake runs on Google's free Gemini tier.** I had no paid LLM credits. The trade-off is that free-tier limits are unpublished and prompts may be used by Google, so users are warned, the manual form always works, and the $5/day cap is enforced in code anyway (counted at paid prices).
-4. **Rate limits and the spending cap live in Postgres counters, not Redis.** One atomic SQL statement each, and no extra service to set up in six days. It would move to Redis at higher traffic (see `ARCHITECTURE.md`).
-5. **A plain HTML/CSS chart and plain Tailwind components instead of a chart library and shadcn/ui, and no React Hook Form.** Four bars and one form do not need them; less JavaScript helps the Lighthouse score and makes the code easier to explain.
-6. **Next.js "Cache Components" turned off.** The starter enabled this very new mode by default. It forces every database or date read into special wrappers, so I used the classic model (static pages plus `force-dynamic` for report pages).
-7. **Neon instead of Supabase.** Supabase's free projects pause after a period of inactivity, which would break the live link while reviewers check it.
-8. **Report links are saved only after the visitor sees results and chooses to save,** and the lead is stored in a different table from the public report, so privacy is structural rather than a filter.
-
-## Project map (what to read first)
-
-| Path | What it is |
-|---|---|
-| `src/lib/engine/` | The cost engine: `cost.ts` (price one model) and `optimize.ts` (the lever order). Start here. |
-| `src/lib/data/models.ts`, `tiers.ts` | The verified price catalogue and the quality tiers |
-| `src/lib/intake/` | Plain-English intake: prompt, schemas, Gemini client, normaliser, service |
-| `src/lib/server/` | Database, rate limits, spending cap, email, report saving |
-| `src/app/` | Pages and the two API routes (`api/intake`, `api/reports`) |
-| `src/components/` | Form, results and shared UI |
-| `tests/` | Automated tests (listed in `TESTS.md`) |
-
-## Known limitations and honest status
-
-- **Not yet verified with real credentials:** the live Gemini call, the Neon database, and Resend email. In development these were exercised only against local stand-ins (an in-memory Postgres, and stubbed HTTP responses in tests).
-- **Not measured:** Lighthouse scores. The targets are Performance 85+, Accessibility 90+, Best Practices 90+ on mobile; run Lighthouse on the deployed URL and record the real numbers. An automated accessibility scan (axe-core) of the rendered pages found no structural violations, but that is not a Lighthouse score.
-- Some prices came from official provider pages seen as search excerpts and must be re-checked in a browser; quality tiers are estimates with some weak placements. See `PRICING_SOURCES.md` and `MODEL_TIERS.md`.
-- Form state is stored in `localStorage`: it is per browser and device and can be cleared by the user.
-- The price-change list records interest only; automatic alerts are not built.
-- Per-IP limits trust the client-IP headers that Vercel sets. On other hosts those headers can be forged, which would weaken the per-IP limits (the global daily AI spending cap still holds).
-- A report link is emailed to a given address at most once every 24 hours, and email links only ever use the configured site address.
-- `CUSTOMER_CONVERSATIONS.md` and `RETRO.md` are templates for you to complete with real experience.
-
-## Documentation
-
-`ARCHITECTURE.md`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `TESTS.md`, `BUILD_LOG.md`, `RETRO.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md`.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — system flow, responsibilities, privacy, failure handling, and scaling considerations.
+- [BUILD_LOG.md](BUILD_LOG.md) — evidence-limited reconstruction of the requested seven development days.
+- [RETRO.md](RETRO.md) — project-level reflection draft with personal details left for the developer to confirm.
+- [TESTS.md](TESTS.md) — test structure and the last result recorded in project notes.
+- [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md) — catalogue sources and quality-tier assumptions.
+- [PROMPTS.md](PROMPTS.md) — the actual Gemini prompt and validation flow.
+- [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md), [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [LANDING_COPY.md](LANDING_COPY.md), and [METRICS.md](METRICS.md) — assignment planning and reflection documents.
