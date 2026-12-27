@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/*
+  CostPilot design tokens (light theme only).
+  Every text colour below was checked for at least 4.5:1 contrast against the background it is used on.
+*/
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --color-ink: #0f1e33;
+  --color-ink-soft: #3d4d63;
+  --color-muted: #566579;
+  --color-line: #dde3ea;
+  --color-field: #78879a;
+  --color-surface: #f6f8fa;
+  --color-brand: #1d4ed8;
+  --color-brand-dark: #1e40af;
+  --color-brand-soft: #eaf0ff;
+  --color-teal: #0f766e;
+  --color-teal-soft: #e6f4f1;
+  --color-amber: #8a3b0a;
+  --color-amber-soft: #fef3c7;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --shadow-card: 0 1px 2px rgb(15 30 51 / 0.05), 0 1px 3px rgb(15 30 51 / 0.04);
+  --shadow-raised: 0 4px 12px rgb(15 30 51 / 0.08);
+
+  --animate-rise: rise 360ms ease-out both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html {
+  color-scheme: light;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A clear, consistent keyboard focus ring everywhere. */
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Motion is subtle, and switched off for people who ask their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print styles so "Export -> PDF" of a report looks clean. */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}

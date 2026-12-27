@@ -1,0 +1,5 @@
+# Keep line endings identical on Windows, macOS and Linux so tests and docs behave the same everywhere.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.zip binary
