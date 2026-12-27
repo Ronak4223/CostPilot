@@ -6,7 +6,7 @@ The intended users are startup founders, engineering leads, and developers who w
 
 **Repository:** [github.com/Ronak4223/CostPilot](https://github.com/Ronak4223/CostPilot)  
 **Live app:** No deployed URL is recorded in this repository. Add the real URL before submission if the deployment is available.  
-**Demo video:** A local recording was supplied, but no shareable URL was supplied. Upload it to Google Drive or YouTube and replace this line with its real link.
+**Demo video:** [Watch the CostPilot demo video](public/Costoilpt0.mp4)
 
 ## Screenshots
 
